@@ -1,7 +1,22 @@
+const fs = require("fs");
+const path = require("path");
 const { transporter, isConfigured } = require("../config/mailer");
 const { isProd, mailFrom } = require("../config/env");
 const otpEmail = require("../templates/otpEmail");
 const inviteEmail = require("../templates/inviteEmail");
+
+const MAIN_LOGO_PATH = path.resolve(__dirname, "../../../client/client/public/main logo.png");
+
+function getLogoAttachment() {
+  if (!fs.existsSync(MAIN_LOGO_PATH)) return [];
+  return [
+    {
+      filename: "kharcha-club-logo.png",
+      path: MAIN_LOGO_PATH,
+      cid: "kharchaclub-logo",
+    },
+  ];
+}
 
 async function verifyMailer() {
   if (!isConfigured) return { ok: false, reason: "SMTP not set; emails will print in this console" };
@@ -14,7 +29,14 @@ async function verifyMailer() {
 }
 
 async function send(to, { subject, text, html }) {
-  await transporter.sendMail({ from: mailFrom, to, subject, text, html });
+  await transporter.sendMail({
+    from: mailFrom,
+    to,
+    subject,
+    text,
+    html,
+    attachments: getLogoAttachment(),
+  });
 }
 
 async function sendOtpEmail({ to, name, otp, purpose }) {
