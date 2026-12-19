@@ -35,7 +35,6 @@ export const transferBody = (member) => ({ memberId: member.id, userId: member.u
 export const EMPTY_DESCRIPTION = "";
 
 
-// ---------- expenses, balances, settle-up, UPI, CSV ----------
 export const EXPENSE_PATHS = {
   expenses: (g) => `/groups/${g}/expenses`,
   expense: (g, e) => `/groups/${g}/expenses/${e}`,

@@ -5,8 +5,6 @@ import { FIELDS, PATHS } from "../api/contract";
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
 
-// A harmless hint so we only try to restore a session if the user logged in here before.
-// (The real session is the httpOnly cookie, which JavaScript cannot read.)
 const HINT = "es_session";
 const hint = {
   get() {
@@ -36,17 +34,15 @@ export function AuthProvider({ children }) {
     hint.set(false);
   }, []);
 
-  // When a refresh fails in the middle of using the app, drop back to the login screen.
   useEffect(() => {
     setSessionLostHandler(clear);
   }, [clear]);
 
-  // On first load: if we were logged in before, get a fresh access token and load the profile.
   useEffect(() => {
     if (started.current) return;
     started.current = true;
     (async () => {
-      const minDelay = new Promise((resolve) => setTimeout(resolve, 2000)); // <-- change 2000 (ms)
+      const minDelay = new Promise((resolve) => setTimeout(resolve, 2000)); 
       if (hint.get()) {
         try {
           const data = await refreshSession();
@@ -80,7 +76,6 @@ export function AuthProvider({ children }) {
     []
   );
 
-  // The backend verifies the code and (using the password) signs the user in.
   const verifyEmail = useCallback(
     async (email, otp, password) => {
       const data = await api(PATHS.verifyEmail, {
@@ -114,7 +109,6 @@ export function AuthProvider({ children }) {
     try {
       await api(PATHS.logout, { method: "POST", auth: false });
     } catch {
-      /* even if the server is unreachable, forget the session on this device */
     }
     clear();
   }, [clear]);

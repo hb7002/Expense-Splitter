@@ -31,7 +31,6 @@ export default function Login() {
       navigate(location.state?.from || "/", { replace: true });
     } catch (err) {
       setError(err.message);
-      // If the account exists but the email was never verified, offer the code screen.
       if (/verif/i.test(err.message)) setNeedsVerify(true);
     } finally {
       setBusy(false);

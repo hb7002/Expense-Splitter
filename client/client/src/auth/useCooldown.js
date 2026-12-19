@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 
-// A countdown in seconds, used to stop people pressing "Resend code" every second.
 export default function useCooldown(initial = 0) {
   const [left, setLeft] = useState(initial);
 

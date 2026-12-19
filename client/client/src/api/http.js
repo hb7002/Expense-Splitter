@@ -1,7 +1,3 @@
-// A small fetch wrapper:
-//  - adds the access token to every request
-//  - sends the httpOnly refresh cookie (credentials: "include")
-//  - if the access token has expired, refreshes it once and retries the request
 import { PATHS } from "./contract";
 
 const BASE = `${import.meta.env.VITE_API_URL || ""}/api`;
@@ -26,7 +22,6 @@ export const setSessionLostHandler = (fn) => {
   onSessionLost = fn;
 };
 
-// Only one refresh at a time (the refresh token rotates, so two at once would look like token reuse).
 let refreshing = null;
 export function refreshSession() {
   if (!refreshing) {

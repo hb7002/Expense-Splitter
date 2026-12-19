@@ -28,7 +28,6 @@ export default function Signup() {
     setBusy(true);
     try {
       await signup(cleanName, cleanEmail, password);
-      // The verify screen needs the password to finish logging you in; it stays in memory only.
       navigate("/verify", { state: { email: cleanEmail, password, fresh: true } });
     } catch (err) {
       setError(err.message);

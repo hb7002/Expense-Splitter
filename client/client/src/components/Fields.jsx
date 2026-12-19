@@ -27,7 +27,6 @@ export function PasswordField({ id, label, hint, ...inputProps }) {
 }
 
 export function Alert({ message, kind = "error" }) {
-  // the bar hides itself after 5 seconds; a new message shows it again
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     setVisible(true);

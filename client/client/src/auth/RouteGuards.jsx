@@ -46,7 +46,6 @@ function Splash() {
   );
 }
 
-// Pages only for logged-in users
 export function RequireAuth() {
   const { user, booting } = useAuth();
   const location = useLocation();
@@ -55,7 +54,6 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
-// Login / signup pages: logged-in users are sent to the app instead
 export function PublicOnly() {
   const { user, booting } = useAuth();
   if (booting) return <Splash />;
