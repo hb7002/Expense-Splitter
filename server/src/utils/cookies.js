@@ -1,13 +1,13 @@
 const { isProd, refreshTtlDays } = require("../config/env");
 
 const REFRESH_COOKIE = "refreshToken";
-const REFRESH_TTL_MS = refreshTtlDays * 24 * 60 * 60 * 1000; 
+const REFRESH_TTL_MS = refreshTtlDays * 24 * 60 * 60 * 1000;
 
 const baseOptions = {
-  httpOnly: true, 
+  httpOnly: true,
   secure: isProd,
   sameSite: isProd ? "none" : "lax",
-  path: "/api/auth", 
+  path: "/api/auth",
 };
 
 function setRefreshCookie(res, token) {

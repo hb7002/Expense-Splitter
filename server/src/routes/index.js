@@ -8,7 +8,7 @@ const router = Router();
 router.get("/health", health);
 router.use("/auth", require("./auth.routes"));
 router.use("/invites", require("./invite.routes"));
-router.use("/groups", requireAuth, require("./group.routes")); 
+router.use("/groups", requireAuth, require("./group.routes"));
 router.use("/users", requireAuth, require("./user.routes"));
 router.use(realtime.autoNotify);
 router.get("/events", requireAuth, realtime.stream);

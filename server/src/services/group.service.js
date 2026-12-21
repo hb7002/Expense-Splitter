@@ -54,7 +54,7 @@ async function createGroup(user, { name, memberEmails }) {
       ownerId: user.id,
       members: {
         create: [
-          { name: user.name, userId: user.id }, // creator is always a member
+          { name: user.name, userId: user.id },
           ...others.map((u) => ({ name: u.name, userId: u.id })),
         ],
       },

@@ -2,7 +2,6 @@ const inviteService = require("../services/invite.service");
 const { parseId } = require("../validators/group.validator");
 const { validateInvite, validateToken } = require("../validators/invite.validator");
 
-// ----- owner -----
 async function create(req, res) {
   const groupId = parseId(req.params.id, "group id");
   const { email } = validateInvite(req.body);
@@ -21,12 +20,10 @@ async function cancel(req, res) {
   res.json({ message: "Invite cancelled" });
 }
 
-// ----- public -----
 async function preview(req, res) {
   res.json(await inviteService.previewInvite(validateToken(req.params.token)));
 }
 
-// ----- invitee inbox -----
 async function inbox(req, res) {
   res.json(await inviteService.listMyInvites(req.user));
 }

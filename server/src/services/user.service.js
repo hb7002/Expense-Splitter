@@ -35,8 +35,8 @@ async function changePassword(userId, userAgent, { currentPassword, newPassword 
     data: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS) },
   });
 
-  await tokenService.revokeAllSessions(userId); 
-  return tokenService.createSession(user, userAgent); 
+  await tokenService.revokeAllSessions(userId);
+  return tokenService.createSession(user, userAgent);
 }
 
 async function deleteAccount(userId, password) {

@@ -11,8 +11,8 @@ export const PATHS = {
 };
 
 export const FIELDS = {
-  otp: "otp", 
-  newPassword: "newPassword", 
+  otp: "otp",
+  newPassword: "newPassword",
 };
 
 export const GROUP_PATHS = {
@@ -24,16 +24,15 @@ export const GROUP_PATHS = {
   transfer: (id) => `/groups/${id}/transfer-ownership`,
   groupInvites: (id) => `/groups/${id}/invites`,
   groupInvite: (id, inviteId) => `/groups/${id}/invites/${inviteId}`,
-  myInvites: "/invites", // the invite inbox
+  myInvites: "/invites",
   acceptInvite: (inviteId) => `/invites/${inviteId}/accept`,
   declineInvite: (inviteId) => `/invites/${inviteId}/decline`,
-  previewInvite: (token) => `/invites/${token}`, // public, used by the link in the email
+  previewInvite: (token) => `/invites/${token}`,
 };
 
 export const transferBody = (member) => ({ memberId: member.id, userId: member.userId });
 
 export const EMPTY_DESCRIPTION = "";
-
 
 export const EXPENSE_PATHS = {
   expenses: (g) => `/groups/${g}/expenses`,

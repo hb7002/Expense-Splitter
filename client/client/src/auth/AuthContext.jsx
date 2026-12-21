@@ -18,7 +18,7 @@ const hint = {
     try {
       on ? localStorage.setItem(HINT, "1") : localStorage.removeItem(HINT);
     } catch {
-      /* private mode: ignore */
+
     }
   },
 };
@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
     if (started.current) return;
     started.current = true;
     (async () => {
-      const minDelay = new Promise((resolve) => setTimeout(resolve, 2000)); 
+      const minDelay = new Promise((resolve) => setTimeout(resolve, 2000));
       if (hint.get()) {
         try {
           const data = await refreshSession();

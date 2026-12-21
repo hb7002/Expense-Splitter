@@ -1,4 +1,4 @@
-const env = require("./config/env"); 
+const env = require("./config/env");
 const app = require("./app");
 const prisma = require("./config/db");
 const { verifyMailer } = require("./services/mail.service");

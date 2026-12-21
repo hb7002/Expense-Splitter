@@ -79,7 +79,7 @@ async function resetPassword({ email, otp, newPassword }) {
     where: { id: user.id },
     data: { passwordHash: await bcrypt.hash(newPassword, BCRYPT_ROUNDS), emailVerified: true },
   });
-  await tokenService.revokeAllSessions(user.id); // log out every device
+  await tokenService.revokeAllSessions(user.id);
 }
 
 module.exports = { publicUser, signup, verifyEmail, resendOtp, login, forgotPassword, resetPassword };

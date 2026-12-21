@@ -1,4 +1,3 @@
-// Nodemailer connection to Gmail 
 const nodemailer = require("nodemailer");
 const { smtp } = require("./env");
 

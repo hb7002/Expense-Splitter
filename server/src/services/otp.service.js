@@ -3,8 +3,8 @@ const { generateOtp, hashOtp, safeEqual } = require("../utils/crypto");
 const { sendOtpEmail } = require("./mail.service");
 const { badRequest, tooManyRequests } = require("../utils/HttpError");
 
-const OTP_TTL_MS = 10 * 60 * 1000; 
-const RESEND_COOLDOWN_MS = 60 * 1000; 
+const OTP_TTL_MS = 10 * 60 * 1000;
+const RESEND_COOLDOWN_MS = 60 * 1000;
 const MAX_ATTEMPTS = 5;
 const INVALID_MSG = "Code is invalid or has expired. Request a new one.";
 

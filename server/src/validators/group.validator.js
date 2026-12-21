@@ -16,7 +16,7 @@ function validateCreateGroup(body = {}) {
   const raw = Array.isArray(body.memberEmails) ? body.memberEmails : [];
   if (raw.length > 50) throw badRequest("A group can have at most 50 members");
 
-  const memberEmails = [...new Set(raw.map(cleanEmail))]; 
+  const memberEmails = [...new Set(raw.map(cleanEmail))];
   return { name, memberEmails };
 }
 

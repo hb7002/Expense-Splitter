@@ -2,8 +2,8 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 
 const IMG = {
-  logo: "main logo.png", // big wallet logo (falls back to a drawn icon if missing)
-  building: "main building.webp", // campus main building photo (hidden if missing)
+  logo: "main logo.png",
+  building: "main building.webp",
 };
 
 function hideOnError(e) {
@@ -26,7 +26,6 @@ function WalletMark({ size = 30 }) {
   );
 }
 
-/* Kept exported: AppShell imports it */
 export function Logo() {
   const [imgOk, setImgOk] = useState(true);
   return (

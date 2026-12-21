@@ -5,7 +5,7 @@ const { notFound, badRequest, conflict } = require("../utils/HttpError");
 const groupService = require("./group.service");
 const { sendInviteEmail } = require("./mail.service");
 
-const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 async function inviteByEmail(inviter, groupId, email) {
   if (email === inviter.email) throw badRequest("You are already in this group");
@@ -31,7 +31,7 @@ async function inviteByEmail(inviter, groupId, email) {
   await prisma.groupInvite.upsert({
     where: { groupId_email: { groupId, email } },
     create: { groupId, email, ...data },
-    update: data, 
+    update: data,
   });
 
   await sendInviteEmail({
@@ -59,7 +59,6 @@ async function cancelInvite(userId, groupId, inviteId) {
   if (count === 0) throw notFound("Invite not found");
 }
 
-
 async function previewInvite(token) {
   const invite = await prisma.groupInvite.findUnique({
     where: { tokenHash: hashToken(token) },
@@ -82,10 +81,9 @@ async function previewInvite(token) {
     email: invite.email,
     groupName: invite.group.name,
     invitedBy: invite.invitedBy.name,
-    alreadyRegistered: Boolean(registered), 
+    alreadyRegistered: Boolean(registered),
   };
 }
-
 
 function listMyInvites(user) {
   return prisma.groupInvite.findMany({
