@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
-function Splash() {
+export function Splash({ overlay = false, tagline = "Apna group, apna hisaab." }) {
   const [percent, setPercent] = useState(12);
 
   useEffect(() => {
@@ -17,7 +17,11 @@ function Splash() {
   }, []);
 
   return (
-    <div className="splash" role="status" aria-label={`Setting up Kharcha Club ${percent}%`}>
+    <div
+      className={`splash${overlay ? " splash-overlay" : ""}`}
+      role="status"
+      aria-label={`Setting up Kharcha Club ${percent}%`}
+    >
       <div className="splash-card">
         <div className="splash-logo-wrap">
           <span className="splash-ring" aria-hidden="true" />
@@ -30,7 +34,7 @@ function Splash() {
         </div>
         <div className="splash-brand-text">
           <strong className="splash-title">Kharcha Club</strong>
-          <span className="splash-tagline">Apna group, apna hisaab.</span>
+          <span className="splash-tagline">{tagline}</span>
         </div>
         <div className="splash-progress-wrap">
           <div className="splash-progress-track" aria-hidden="true">
@@ -59,4 +63,10 @@ export function PublicOnly() {
   if (booting) return <Splash />;
   if (user) return <Navigate to="/" replace />;
   return <Outlet />;
+}
+
+export function HomeRoute({ landing, shell }) {
+  const { user, booting } = useAuth();
+  if (booting) return <Splash />;
+  return user ? shell : landing;
 }

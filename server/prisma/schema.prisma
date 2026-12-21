@@ -21,6 +21,7 @@ model User {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   upiId         String?        @unique
+  nameChangedAt DateTime?
 }
 
 enum OtpPurpose {

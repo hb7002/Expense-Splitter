@@ -113,9 +113,10 @@ export function AuthProvider({ children }) {
     clear();
   }, [clear]);
 
+  const renameUser = useCallback((name) => setUser((u) => (u ? { ...u, name } : u)), []);
   const value = useMemo(
-    () => ({ user, booting, login, signup, verifyEmail, resendOtp, forgotPassword, resetPassword, logout }),
-    [user, booting, login, signup, verifyEmail, resendOtp, forgotPassword, resetPassword, logout]
+    () => ({ user, booting, login, renameUser,  signup, verifyEmail, resendOtp, forgotPassword, resetPassword, logout }),
+    [user, booting, renameUser, login, signup, verifyEmail, resendOtp, forgotPassword, resetPassword, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
