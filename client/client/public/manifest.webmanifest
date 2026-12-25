@@ -1,0 +1,13 @@
+{
+  "name": "Kharcha Club",
+  "short_name": "Kharcha Club",
+  "description": "Apna group, apna hisaab. Split group expenses fairly and settle up with the fewest payments.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#0f766e",
+  "icons": [
+    { "src": "/side%20logo.png", "sizes": "any", "type": "image/png", "purpose": "any" },
+    { "src": "/main%20logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
