@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSubmitTick, useToast } from "./Toast";
 
 export function TextField({ id, label, hint, ...inputProps }) {
   return (
@@ -27,18 +28,18 @@ export function PasswordField({ id, label, hint, ...inputProps }) {
 }
 
 export function Alert({ message, kind = "error" }) {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    setVisible(true);
-    if (!message) return undefined;
-    const timer = setTimeout(() => setVisible(false), 5000);
-    return () => clearTimeout(timer);
-  }, [message]);
+  const toast = useToast();
+  const tick = useSubmitTick();
 
-  const show = Boolean(message) && visible;
+  useEffect(() => {
+    if (toast && message) toast[kind === "success" ? "success" : kind === "info" ? "info" : "error"](message);
+  }, [message, kind, kind === "error" ? tick : 0]);
+
+  if (toast) return null;
+
   return (
-    <div className={show ? `alert ${kind}` : "alert-slot"} role={kind === "error" ? "alert" : "status"} aria-live="polite">
-      {show ? message : ""}
+    <div className={message ? `alert ${kind}` : "alert-slot"} role={kind === "error" ? "alert" : "status"} aria-live="polite">
+      {message}
     </div>
   );
 }

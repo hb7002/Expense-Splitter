@@ -2,6 +2,7 @@ const env = require("./config/env");
 const app = require("./app");
 const prisma = require("./config/db");
 const { verifyMailer } = require("./services/mail.service");
+const { startMonthlyReminderJob } = require("./jobs/monthlyReminder.job");
 
 const BASE_URL = `http://localhost:${env.port}`;
 
@@ -25,6 +26,7 @@ const server = app.listen(env.port, async () => {
   const mail = await verifyMailer();
   console.log(mail.ok ? "Email (SMTP):ready" : `Email (SMTP):${mail.reason}`);
 });
+startMonthlyReminderJob();
 
 server.on("error", (err) => {
   if (err.code === "EADDRINUSE") {

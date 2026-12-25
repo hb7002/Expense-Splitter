@@ -72,14 +72,52 @@ const ORDER = {
   amount_asc: [{ amount: "asc" }],
 };
 
+function parseSearchDayRange(text) {
+  let y, m, d;
+  let match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
+  if (match) {
+    [, y, m, d] = match.map(Number);
+  } else {
+    match = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(text);
+    if (match) {
+      [, d, m, y] = match.map(Number);
+    }
+  }
+  if (!y || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  const start = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0));
+  if (start.getUTCFullYear() !== y || start.getUTCMonth() !== m - 1 || start.getUTCDate() !== d) return null;
+  const end = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999));
+  return { gte: start, lte: end };
+}
+
+async function buildSearchFilter(groupId, rawSearch) {
+  const or = [{ description: { contains: rawSearch, mode: "insensitive" } }];
+  const range = parseSearchDayRange(rawSearch);
+  if (range) {
+    or.push({ expenseDate: range });
+  } else if (/^\d{1,2}$/.test(rawSearch)) {
+    const day = Number(rawSearch);
+    if (day >= 1 && day <= 31) {
+      const rows = await prisma.$queryRaw`
+        SELECT "id" FROM "Expense"
+        WHERE "groupId" = ${groupId} AND EXTRACT(DAY FROM "expenseDate") = ${day}
+      `;
+      if (rows.length > 0) or.push({ id: { in: rows.map((r) => r.id) } });
+    }
+  }
+  return { OR: or };
+}
+
 async function listExpenses(userId, groupId, q) {
   const { group } = await loadGroupForMember(groupId, userId);
 
   const where = { groupId };
+  const and = [];
   if (q.category) where.category = q.category;
   if (q.paidById) where.paidById = q.paidById;
-  if (q.search) where.description = { contains: q.search, mode: "insensitive" };
-  if (q.memberId) where.OR = [{ paidById: q.memberId }, { splits: { some: { memberId: q.memberId } } }];
+  if (q.search) and.push(await buildSearchFilter(groupId, q.search));
+  if (q.memberId) and.push({ OR: [{ paidById: q.memberId }, { splits: { some: { memberId: q.memberId } } }] });
+  if (and.length > 0) where.AND = and;
   if (q.from || q.to) where.expenseDate = { ...(q.from && { gte: q.from }), ...(q.to && { lte: q.to }) };
 
   const [rows, total] = await Promise.all([

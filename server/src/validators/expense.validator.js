@@ -118,7 +118,7 @@ function validateListQuery(q = {}) {
   if (q.from !== undefined) out.from = new Date(cleanDate(q.from, "from"));
   if (q.to !== undefined) {
     const t = cleanDate(q.to, "to");
-    t.setHours(23, 59, 59, 999);
+    t.setUTCHours(23, 59, 59, 999);
     out.to = t;
   }
   return out;

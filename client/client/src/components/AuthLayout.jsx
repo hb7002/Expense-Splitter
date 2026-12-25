@@ -2,8 +2,8 @@ import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 
 const IMG = {
-  logo: "main logo.png",
-  building: "main building.webp",
+  logo: "/main logo.png",
+  building: "/main building.webp",
 };
 
 function hideOnError(e) {
@@ -32,7 +32,7 @@ export function Logo() {
     <Link to="/" className="brand" aria-label="Kharcha Club home">
       {imgOk ? (
         <img
-          src="main logo.png"
+          src="/main logo.png"
           alt=""
           width="44"
           height="44"
@@ -100,6 +100,7 @@ export function AuthPasswordField({ id, label, hint, children, ...inputProps }) 
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   const uid = useId();
+  const [cardLogoOk, setCardLogoOk] = useState(true);
   return (
     <main className="au" aria-labelledby={uid}>
       <div className="au-bg" aria-hidden="true">
@@ -128,7 +129,18 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
       <div className="au-card">
         <header className="au-cardhead">
-          <WalletMark size={38} />
+          {cardLogoOk ? (
+            <img
+              src={IMG.logo}
+              alt=""
+              width="38"
+              height="38"
+              style={{ width: 38, height: 38, objectFit: "contain" }}
+              onError={() => setCardLogoOk(false)}
+            />
+          ) : (
+            <WalletMark size={38} />
+          )}
           <div>
             <strong>Kharcha Club</strong>
             <small>Split. Track. Settle.</small>

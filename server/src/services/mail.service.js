@@ -56,5 +56,13 @@ async function sendInviteEmail({ to, inviterName, groupName, link }) {
   }
   await send(to, inviteEmail({ inviterName, groupName, link }));
 }
+async function sendMail({ to, subject, text, html }) {
+  if (!isConfigured) {
+    if (isProd) throw new Error("Email service is not configured");
+    console.log(`[dev] Email to ${to}: ${subject}\n${text}`);
+    return;
+  }
+  await transporter.sendMail({ from: mailFrom, to, subject, text, html });
+}
 
-module.exports = { verifyMailer, sendOtpEmail, sendInviteEmail };
+module.exports = { verifyMailer, sendOtpEmail, sendInviteEmail,sendMail };

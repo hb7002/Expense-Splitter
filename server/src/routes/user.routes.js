@@ -3,6 +3,7 @@ const user = require("../controllers/user.controller");
 const { authLimiter } = require("../middleware/rateLimit");
 const profileController = require("../controllers/profile.controller");
 const upiController = require("../controllers/upi.controller");
+const reminderController = require("../controllers/reminder.controller");
 const router = Router();
 
 router.get("/me", user.me);
@@ -16,5 +17,8 @@ router.delete("/me/upi", upiController.clear);
 
 router.get("/me/name", profileController.status);
 router.patch("/me/name", profileController.change);
+
+router.get("/me/reminders", reminderController.get);
+router.put("/me/reminders", reminderController.set);
 
 module.exports = router;

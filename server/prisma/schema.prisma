@@ -22,6 +22,8 @@ model User {
   updatedAt     DateTime       @updatedAt
   upiId         String?        @unique
   nameChangedAt DateTime?
+  monthlyReminder   Boolean @default(true)
+  lastReminderMonth String?
 }
 
 enum OtpPurpose {
@@ -121,7 +123,7 @@ model ExpenseSplit {
   expense   Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
   memberId  String
   member    Member  @relation(fields: [memberId], references: [id], onDelete: NoAction)
-  amount    Int // paise
+  amount    Int
 
   @@unique([expenseId, memberId])
 }
