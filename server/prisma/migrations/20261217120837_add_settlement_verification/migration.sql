@@ -1,4 +1,3 @@
--- AlterTable
 ALTER TABLE "Settlement" ADD COLUMN     "confirmedAt" TIMESTAMP(3),
 ADD COLUMN     "confirmedByUserId" TEXT,
 ADD COLUMN     "rejectReason" TEXT,

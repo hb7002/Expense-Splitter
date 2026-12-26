@@ -2,10 +2,9 @@ import { useEffect, useState } from "react";
 import { getReminderPref, setReminderPref } from "../../api/reminders";
 import { useToast } from "../Toast";
 
-// On/off switch for the monthly reminder email.
 export default function ReminderToggle() {
   const toast = useToast();
-  const [on, setOn] = useState(null); // null = still loading
+  const [on, setOn] = useState(null);
   const [failed, setFailed] = useState("");
   const [busy, setBusy] = useState(false);
 

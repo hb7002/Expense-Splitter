@@ -62,7 +62,7 @@ async function sendMail({ to, subject, text, html }) {
     console.log(`[dev] Email to ${to}: ${subject}\n${text}`);
     return;
   }
-  await transporter.sendMail({ from: mailFrom, to, subject, text, html });
+  await send(to, { subject, text, html });
 }
 
 module.exports = { verifyMailer, sendOtpEmail, sendInviteEmail,sendMail };
