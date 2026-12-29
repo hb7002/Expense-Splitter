@@ -10,7 +10,27 @@ if (missing.length) {
 
 const nodeEnv = process.env.NODE_ENV || "development";
 
+const resendKey = process.env.RESEND_API_KEY;
+const brevoKey = process.env.BREVO_API_KEY;
+if (resendKey && brevoKey) throw new Error("Configure only one email API");
+if ((resendKey || brevoKey) && !process.env.MAIL_FROM) throw new Error("Set MAIL_FROM to the verified sender email");
+if (nodeEnv === "production") {
+  const secrets = [process.env.JWT_ACCESS_SECRET, process.env.OTP_SECRET];
+  if (process.env.CRON_SECRET) secrets.push(process.env.CRON_SECRET);
+  if (secrets.some(s => s.trim().length < 32) || new Set(secrets).size !== secrets.length)
+    throw new Error("Use separate random secrets of at least 32 characters each");
+  for (const key of ["CLIENT_URL", "SERVER_URL"]) {
+    const value = process.env[key];
+    if (!value?.startsWith("https://") || new URL(value).origin !== value)
+      throw new Error(key + " must be an HTTPS origin without a trailing slash");
+  }
+  if (!resendKey && !brevoKey && !(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS))
+    throw new Error("Configure an email provider before starting production");
+}
+
 module.exports = {
+  resendKey,
+  brevoKey,
   nodeEnv,
   isProd: nodeEnv === "production",
   port: Number(process.env.PORT) || 5000,

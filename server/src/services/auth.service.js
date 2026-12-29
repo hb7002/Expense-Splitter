@@ -26,7 +26,7 @@ async function signup({ name, email, password }) {
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
   const user = existing
-    ? await prisma.user.update({ where: { id: existing.id }, data: { name, passwordHash } })
+    ? await prisma.user.update({ where: { id: existing.id, emailVerified: false }, data: { name, passwordHash } })
     : await prisma.user.create({ data: { name, email, passwordHash } });
 
   await otpService.createAndSendOtp(user, "VERIFY_EMAIL");
@@ -41,7 +41,7 @@ async function verifyEmail({ email, otp, password }) {
   if (!passwordOk) throw unauthorized("Password does not match. Please sign up again.");
 
   await otpService.verifyOtp(user, "VERIFY_EMAIL", otp);
-  return prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
+  return prisma.user.update({ where: { id: user.id, passwordHash: user.passwordHash, emailVerified: false }, data: { emailVerified: true } });
 }
 
 async function resendOtp({ email, purpose }) {

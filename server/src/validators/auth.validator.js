@@ -16,7 +16,7 @@ function cleanName(value) {
 
 function checkPassword(value) {
   const password = String(value ?? "");
-  if (password.length < 8 || password.length > 72) throw badRequest("Password must be 8 to 72 characters");
+  if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72) throw badRequest("Password must be at least 8 characters and at most 72 bytes");
   if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
     throw badRequest("Password must contain at least one letter and one number");
   }

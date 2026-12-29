@@ -55,7 +55,7 @@ async function verifyOtp(user, purpose, otp) {
   }
 
   const { count } = await prisma.emailOtp.updateMany({
-    where: { id: record.id, consumedAt: null },
+    where: { id: record.id, consumedAt: null, attempts: { lt: MAX_ATTEMPTS }, expiresAt: { gt: new Date() } },
     data: { consumedAt: new Date() },
   });
   if (count === 0) throw badRequest(INVALID_MSG);

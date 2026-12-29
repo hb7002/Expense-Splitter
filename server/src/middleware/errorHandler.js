@@ -1,5 +1,5 @@
 function notFound(req, res) {
-  res.status(404).json({ error: `Route ${req.method} ${req.originalUrl} not found` });
+  res.status(404).json({ error: `Route not found` });
 }
 
 function errorHandler(err, req, res, next) {
@@ -13,7 +13,7 @@ function errorHandler(err, req, res, next) {
     return res.status(err.status).json({ error: err.message, ...(err.extra || {}) });
   }
 
-  console.error("✖ Error:", err);
+  console.error("Request failed", err.name, err.code);
   res.status(500).json({ error: "Something went wrong on the server" });
 }
 

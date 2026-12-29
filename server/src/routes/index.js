@@ -6,6 +6,7 @@ const realtime = require("../services/realtime");
 const router = Router();
 
 router.get("/health", health);
+router.get("/reminders/unsubscribe", require("../controllers/reminder.controller").unsubscribe);
 router.use("/auth", require("./auth.routes"));
 router.use("/invites", require("./invite.routes"));
 router.use("/groups", requireAuth, require("./group.routes"));

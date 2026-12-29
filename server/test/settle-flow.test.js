@@ -18,7 +18,10 @@ const fake = {
     findMany: async (args = {}) => { const rows = sdb.map((s) => ({ ...s, fromMember: nm(s.fromMemberId), toMember: nm(s.toMemberId) })); return args.skip !== undefined ? rows.slice(args.skip, args.skip + args.take) : rows; },
     count: async () => sdb.length,
     create: async ({ data }) => { const s = { id: "s" + ++n, ...data, createdAt: new Date() }; sdb.push(s); return { ...s, fromMember: nm(s.fromMemberId), toMember: nm(s.toMemberId) }; },
-    findFirst: async ({ where }) => sdb.find((s) => s.id === where.id && s.groupId === where.groupId) || null,
+    findFirst: async ({ where }) => {
+      const row = sdb.find(s => s.id === where.id && s.groupId === where.groupId);
+      return row ? { ...row, fromMember: nm(row.fromMemberId), toMember: nm(row.toMemberId) } : null;
+    },
     delete: async ({ where }) => { sdb = sdb.filter((s) => s.id !== where.id); },
   },
 };

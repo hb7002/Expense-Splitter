@@ -24,7 +24,7 @@ const server = app.listen(env.port, async () => {
 
   await checkDatabase();
   const mail = await verifyMailer();
-  console.log(mail.ok ? "Email (SMTP):ready" : `Email (SMTP):${mail.reason}`);
+  console.log(mail.ok ? "Email provider configured" : `Email:${mail.reason}`);
 });
 startMonthlyReminderJob();
 

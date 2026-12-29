@@ -1,9 +1,10 @@
 const nodemailer = require("nodemailer");
-const { smtp } = require("./env");
+const { smtp, resendKey, brevoKey } = require("./env");
 
-const isConfigured = Boolean(smtp.host && smtp.user && smtp.pass);
+const hasSmtp = Boolean(smtp.host && smtp.user && smtp.pass);
 
-const transporter = isConfigured
+const isConfigured = Boolean(resendKey || brevoKey || hasSmtp);
+const transporter = hasSmtp && !resendKey && !brevoKey
   ? nodemailer.createTransport({
       host: smtp.host,
       port: smtp.port,

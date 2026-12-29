@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { transporter, isConfigured } = require("../config/mailer");
-const { isProd, mailFrom } = require("../config/env");
+const { isProd, mailFrom, clientUrl, resendKey, brevoKey } = require("../config/env");
 const otpEmail = require("../templates/otpEmail");
 const inviteEmail = require("../templates/inviteEmail");
 
@@ -19,6 +19,7 @@ function getLogoAttachment() {
 }
 
 async function verifyMailer() {
+  if (resendKey || brevoKey) return { ok: true };
   if (!isConfigured) return { ok: false, reason: "SMTP not set; emails will print in this console" };
   try {
     await transporter.verify();
@@ -29,6 +30,29 @@ async function verifyMailer() {
 }
 
 async function send(to, { subject, text, html }) {
+  if (resendKey || brevoKey) {
+    // Email image proxies cannot reach a local Vite server.
+    const logoUrl = isProd ? clientUrl + "/main%20logo.png"
+      : "https://raw.githubusercontent.com/hb7002/Expense-Splitter/bfe93375fed3ed2a7ee4c06208fdfde66148f416/client/client/public/main%20logo.png";
+    const content = html.replaceAll("cid:kharchaclub-logo", logoUrl);
+    const url = resendKey ? "https://api.resend.com/emails" : "https://api.brevo.com/v3/smtp/email";
+    const auth = resendKey ? { Authorization: "Bearer " + resendKey } : { "api-key": brevoKey };
+    const payload = resendKey
+      ? { from: mailFrom, to: [to], subject, text, html: content }
+      : { sender: { name: "Kharcha Club", email: mailFrom }, to: [{ email: to }], subject, textContent: text, htmlContent: content };
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { ...auth, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      redirect: "error",
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      console.error("Email API rejected delivery", response.status);
+      throw new Error("Email delivery failed");
+    }
+    return;
+  }
   await transporter.sendMail({
     from: mailFrom,
     to,
