@@ -1,4 +1,4 @@
-<img src="client/client/public/icon-192.png" width="88" alt="Kharcha Club logo">
+<img src="client/client/public/main%20logo.png" width="88" alt="Kharcha Club logo">
 
 # Kharcha Club
 
@@ -8,11 +8,13 @@ Split a dinner bill, track shared expenses on a trip, and see who owes whom. Kha
 
 Built for **IIT Roorkee Tinkering Lab Winter Projects 2026**.
 
-**[Open Kharcha Club](https://kharcha-club.vercel.app/)** · 
-[Server status](https://kharcha-club-api.onrender.com/api/live)·
-[Database health](https://kharcha-club-api.onrender.com/api/health) ·
+**[Open Kharcha Club (Frontend Deployment)](https://kharcha-club.vercel.app/)** · **[Backend Deployment](https://kharcha-club-api.onrender.com/api/health)**
 
-> The API runs on Render . After inactivity, the first request can take a minute or longer while the service starts.
+<!-- After uploading the video, replace VIDEO_URL and remove the comment markers.
+[Watch the 2-minute demo](VIDEO_URL)
+-->
+
+> The API runs on Render Free. After inactivity, the first request can take a minute or longer while the service starts.
 
 ## Preview
 <table>
@@ -36,6 +38,8 @@ Built for **IIT Roorkee Tinkering Lab Winter Projects 2026**.
 
 ## Features
 
+| Feature | What you can do |
+| --- | --- |
 | Groups | Create, edit and leave groups. Invite friends by email and manage invitations. |
 | Expenses | Split equally, by exact amount or by percentage. Search, edit and delete past expenses. |
 | Bill splitter | Assign restaurant items to individual diners and distribute tax and tip equally or in proportion to each person's order. |
@@ -73,6 +77,7 @@ flowchart LR
 ```
 
 | Layer | Technology |
+| --- | --- |
 | Frontend | React 18, Vite, React Router, CSS, web app manifest and service worker |
 | API | Node.js 24, Express 5, Prisma ORM |
 | Data | PostgreSQL hosted on Neon |

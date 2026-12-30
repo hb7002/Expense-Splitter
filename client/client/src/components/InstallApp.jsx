@@ -114,7 +114,7 @@ export default function InstallApp({ dismissible = false }) {
       </button>
       {dismissible && !hidden && <button className="kc-install-close" type="button" aria-label="Dismiss install banner" onClick={dismiss}>×</button>}
       <dialog ref={dialog} aria-labelledby="install-title">
-        <img src="/icon-180.png" alt="" width="60" height="60" />
+        <img src="/main%20logo.png" alt="" width="60" height="60" />
         <h2 id="install-title">Install Kharcha Club</h2>
         {!window.isSecureContext && <p>Use the HTTPS website to install on your phone.</p>}
         {ios ? (
