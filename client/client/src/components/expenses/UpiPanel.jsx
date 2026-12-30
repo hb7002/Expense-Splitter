@@ -52,7 +52,10 @@ export default function UpiPanel({ onChanged, art = "", icon = null, showMyQr = 
         {icon}
         Your UPI id
       </h2>
-      <p className="subtitle">Friends use it to pay you from this app. Only people who need to pay you can see the pay button, not your id elsewhere.</p>
+      <p className="subtitle">
+        <span className="upi-description">Friends use it to pay you from this app. Only people who need to pay you can see the pay button, not your id elsewhere.</span>
+        <span className="upi-mobile-description">Friends who owe you money can pay you using this UPI ID.</span>
+      </p>
 
       {loadError && <Alert message="UPI is not available right now." />}
       {!loading && !loadError && !editing && (

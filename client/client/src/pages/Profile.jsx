@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InstallApp from "../components/InstallApp";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { getTheme, setTheme } from "../theme";
@@ -85,6 +86,7 @@ export default function Profile() {
           }
         />
 
+        <InstallApp />
         <section className="pf-card" aria-labelledby="theme-h">
           <h2 id="theme-h">
             <svg {...svgProps}>

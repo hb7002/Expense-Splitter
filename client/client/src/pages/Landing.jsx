@@ -1,4 +1,5 @@
 import { useState } from "react";
+import InstallApp from "../components/InstallApp";
 import { Link } from "react-router-dom";
 
 const IMG = {
@@ -126,6 +127,7 @@ export default function Landing() {
             </span>
           </Link>
         </header>
+        <InstallApp dismissible />
 
         <section className="ln-hero">
           <div className="ln-copy">
