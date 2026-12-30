@@ -12,9 +12,7 @@ async function checkDatabase() {
     await prisma.$queryRaw`SELECT 1`;
     console.log(`Database:connected (${Date.now() - start} ms)`);
   } catch (err) {
-    console.log("Database: connection FAILED");
-    console.log(`  ${err.message.trim().split("\n").pop()}`);
-    console.log("  Tips: try again, use mobile hotspot, check DATABASE_URL ends with ?sslmode=require");
+    console.error("Database startup check failed", err.code || err.errorCode || err.name);
   }
 }
 

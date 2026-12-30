@@ -6,7 +6,30 @@ Object.assign(process.env, {
   CLIENT_URL: "https://app.example.org", SERVER_URL: "https://api.example.org",
   MAIL_FROM: "sender@example.org", BREVO_API_KEY: "test", RESEND_API_KEY: "",
 });
+// Stub the database before the routes load so tests cannot contact Neon.
+const db = { $queryRaw: async () => { throw new Error("Unexpected database query"); } };
+require.cache[require.resolve("../src/config/db")] = { loaded: true, exports: db };
 const app = require("../src/app");
+
+test("Render liveness stays independent of database failure and recovery", async t => {
+  const query = t.mock.method(db, "$queryRaw", async () => {
+    throw Object.assign(new Error("database unavailable"), { code: "P1001" });
+  });
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await require("node:events").once(server, "listening");
+  const base = "http://127.0.0.1:" + server.address().port;
+  const live = await fetch(base + "/api/live");
+  assert.equal(live.status, 200);
+  assert.equal(query.mock.callCount(), 0);
+  const unavailable = await fetch(base + "/api/health");
+  assert.equal(unavailable.status, 503);
+  assert.deepEqual(await unavailable.json(), { status: "error", database: "disconnected" });
+  query.mock.mockImplementation(async () => [{ result: 1 }]);
+  const healthy = await fetch(base + "/api/health");
+  assert.equal(healthy.status, 200);
+  assert.deepEqual(await healthy.json(), { status: "ok", database: "connected" });
+});
 
 test("production auth rejects untrusted origins and accepts the frontend", async t => {
   const server = app.listen(0, "127.0.0.1");
