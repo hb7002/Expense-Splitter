@@ -1,87 +1,180 @@
+<img src="client/client/public/icon-192.png" width="88" alt="Kharcha Club logo">
+
 # Kharcha Club
 
 **Dosti Apni, Hisaab Apna.**
-Split expenses with friends, see who needs to pay whom, and settle up with UPI. A full-stack Splitwise-style app built for the IIT Roorkee Tinkering Lab Winter Projects 2026.
 
-## What it does
+Split a dinner bill, track shared expenses on a trip, and see who owes whom. Kharcha Club calculates each person's share and helps friends settle balances through UPI.
 
-- **Accounts:** sign up with an email code (OTP), log in, change your name once a week.
-- **Groups:** create groups, invite friends by email, edit or leave a group.
-- **Expenses:** add expenses with Equal, Exact or Percentage splits. All money is stored as whole paise, so the shares always add up exactly. Edit, delete and search the history.
-- **Live balances:** everyone sees who needs to pay whom. Updates arrive live (server-sent events).
-- **Simplify debts:** a greedy algorithm reduces the number of payments needed to settle a group.
-- **Settle up:** pay with a UPI app or QR code (amount already filled in). The receiver confirms the payment.
-- **Insights:** category totals, month by month with dates, and a PDF report.
-- **Bill splitter:** split a restaurant bill item by item with tax and tip as a percentage or a fixed amount, divided by what each person ordered or equally.
-- **Export:** download a group's expenses as CSV.
-- **Monthly email reminder:** once a month, an email lists who you need to pay and who needs to pay you. It can be turned off in Profile.
-- **Mobile friendly** with light and dark themes.
+Built for **IIT Roorkee Tinkering Lab Winter Projects 2026**.
 
-## Tech stack
+**[Open Kharcha Club](https://kharcha-club.vercel.app/)** · 
+[Server status](https://kharcha-club-api.onrender.com/api/live)·
+[Database health](https://kharcha-club-api.onrender.com/api/health) ·
 
-| Part | Tools |
-| Frontend | React 18, Vite, React Router, plain CSS |
-| Backend | Node.js, Express 5 |
-| Database | PostgreSQL (Neon), Prisma ORM |
-| Auth | JWT access token, rotating refresh cookie, email OTP |
-| Email | Nodemailer (Gmail SMTP) |
-| Hosting | Vercel (frontend), Render (backend), Neon (database) |
+> The API runs on Render . After inactivity, the first request can take a minute or longer while the service starts.
 
-## Security
+## Preview
+<table>
+<tr>
+<th>Desktop</th>
+<th>Mobile installation</th>
+</tr>
+<tr>
+<td width="74%"><img src="screenshots/desktop.jpg" alt="Desktop landing page with a group expense preview and sign-up button"></td>
+<td width="26%"><img src="screenshots/phone.jpg" alt="Phone layout with the Install Kharcha Club banner"></td>
+</tr>
+</table>
 
-Helmet headers, a CORS allow-list, rate limits on login and code routes, httpOnly refresh cookie, input validation on every route, group access checks (non-members get a 404), signed unsubscribe links, and no secrets in the repository.
+## Try a split
 
-## Run it on your computer
+1. Sign up with an email address you can access and enter the verification code.
+2. Create a group and invite two friends by email.
+3. Add a dinner paid by one person and split it equally among all three.
+4. Open the balances. Try editing the split or adding a second expense to see how the settlement plan changes.
+5. Explore the QR code or payment options. You can review the plan without sending money.
 
-You need Node.js 20 or newer and a PostgreSQL database (a free Neon database works).
+## Features
+
+| Groups | Create, edit and leave groups. Invite friends by email and manage invitations. |
+| Expenses | Split equally, by exact amount or by percentage. Search, edit and delete past expenses. |
+| Bill splitter | Assign restaurant items to individual diners and distribute tax and tip equally or in proportion to each person's order. |
+| Balances | Compare direct debts with a simplified payment plan. The client connects to the server through Server-Sent Events (SSE). |
+| Settlements | Open a UPI app or scan a QR code with the amount filled in. The recipient can confirm or reject a payment. |
+| Reports | Explore category totals and monthly spending, download a PDF report or export group expenses as CSV. |
+| Profile | Manage your UPI ID, share a personal payment QR, change your name once a week and choose a light, dark or system theme. |
+| Email | Verify accounts, recover passwords, receive invitations and opt in or out of monthly balance reminders. |
+
+## Install on a phone
+
+Open the [website](https://kharcha-club.vercel.app/) on your phone. Look for **Install Kharcha Club** on the landing page or in **Profile**.
+
+- **Android** — In Chrome, accept the installation prompt or open the browser menu and choose **Add to Home screen** or **Install app**.
+- **iPhone** — In Safari, tap **Share → Add to Home Screen**. Enable **Open as Web App** if shown, then tap **Add**.
+
+The progressive web app (PWA) opens in its own window. Cancelling the prompt leaves the install option available. Installation detection depends on the browser, so Safari may still show the option after installation.
+
+## How balances work
+
+- **Rounding** — The server stores amounts as integer paise. For example, three equal shares of ₹100 are ₹33.34, ₹33.33 and ₹33.33. The shares add up to the original bill.
+- **Debt simplification** — The server matches equal debts and credits first. It then uses two max-heaps to pair the largest remaining debtor and creditor, transferring the smaller of the two balances each time. This greedy approach preserves each person's net balance without guaranteeing the fewest possible transfers.
+- **Payment confirmation** — Money moves through the user's UPI app. Kharcha Club relies on recipient confirmation and does not verify bank transactions directly. Only confirmed settlements affect the ledger.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Web["React web app / PWA on Vercel"] -->|HTTPS requests| API["Express API on Render"]
+    API -->|Server-Sent Events| Web
+    API -->|Prisma| DB[("Neon PostgreSQL")]
+    API -->|Transactional email| Brevo["Brevo"]
+    Job["Monthly reminder scheduler"] --> API
+    Web -->|Payment link or QR| UPI["External UPI app"]
+```
+
+| Layer | Technology |
+| Frontend | React 18, Vite, React Router, CSS, web app manifest and service worker |
+| API | Node.js 24, Express 5, Prisma ORM |
+| Data | PostgreSQL hosted on Neon |
+| Authentication | bcryptjs, JWT access tokens, rotating refresh cookies and email OTPs |
+| Reports and payments | jsPDF, qrcode.react and UPI links |
+| Email and scheduling | Brevo HTTP API in production, node-cron for reminders |
+
+### Security
+
+Passwords are hashed with bcrypt. The server stores hashed refresh tokens and OTPs, limits verification attempts and rate-limits authentication routes. Password resets revoke refresh sessions.
+
+Production refresh cookies use `HttpOnly`, `Secure` and `SameSite=None`. The API checks the frontend origin for writes and verifies group membership before returning group data. 
+
+## Run locally
+
+Use **Node.js 24**, npm, Git and a separate PostgreSQL development database. The application lives on the submission branch of the fork.
 
 ```bash
-# Backend
+git clone --branch feature/25116043-hemant-bansal https://github.com/hb7002/Expense-Splitter.git
+cd Expense-Splitter
+```
+### 1. Configure the backend
+
+Create `server/.env` and fill in the database URL and two secrets. Generate a different value for each secret by running this command twice.
+
+```bash
+node -p "require('node:crypto').randomBytes(48).toString('hex')"
+```
+
+```dotenv
+NODE_ENV=development
+PORT=5000
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
+CLIENT_URL=http://localhost:5173
+SERVER_URL=http://localhost:5000
+JWT_ACCESS_SECRET=
+OTP_SECRET=
+ACCESS_TOKEN_TTL=15m
+REFRESH_TOKEN_TTL_DAYS=7
+```
+
+### 2. Start the API
+
+Run these commands from the repository root. The migration command applies the committed schema changes to the database selected above.
+
+```bash
 cd server
-npm install
-cp .env.example .env        # then fill in the values (see the table below)
+npm ci --include=dev
+npx prisma generate
 npx prisma migrate deploy
 npm run dev
+```
+Check [local database health](http://localhost:5000/api/health). A successful query returns `{"status":"ok","database":"connected"}`.
 
-# Frontend 
+### 3. Start the frontend
+
+Open a second terminal at the repository root.
+
+```bash
 cd client/client
-npm install
-cp .env.example .env        # set VITE_API_URL
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open [localhost:5173](http://localhost:5173). Vite proxies `/api` to port 5000 by default. To target another backend, set `VITE_API_URL` in `client/client/.env` to its origin without a trailing slash or `/api`. Values prefixed with `VITE_` are public.
 
-On Windows PowerShell, use `copy .env.example .env` instead of `cp`.
-
-## Environment variables
-
-Real values are never committed. `server/.env.example` and `client/client/.env.example` list every name with placeholders.
-
-| Where | Name | What it is |
-| --- | --- | --- |
-| server | `DATABASE_URL` | PostgreSQL connection string |
-| server | `CLIENT_URL` | Address of the frontend|
-| server | `SERVER_URL` | Public address of this backend (used in email links) |
-| server | `CRON_SECRET` | Long random text that protects the reminder job |
-| server | `NODE_ENV` | `production` when deployed |
-| server | JWT secrets, SMTP settings | 
-| client | `VITE_API_URL` | Address of the backend, without `/api` |
-
-## Tests
-
+## Tests and production build
+Run each command from the repository root.
 ```bash
-cd server
-npm test
+npm --prefix server test
+npm --prefix client/client run build
 ```
+The backend suite covers split calculations, rounding, debt simplification, expense and settlement permissions, request origins, database failure and recovery, and mocked email delivery. The frontend build writes to `client/client/dist`. Test real email delivery and phone installation separately.
+
+## Deployment
+
+| Service | Root directory | Settings |
+| --- | --- | --- |
+| Vercel | `client/client` | Vite, `npm ci`, `npm run build`, output `dist` |
+| Render Free | `server` | Build with `npm ci --include=dev && npx prisma generate && npx prisma migrate deploy`. Start with `node src/server.js`. |
+
+Both services track `feature/25116043-hemant-bansal`. Keep database migrations compatible with the running release because the Render build can update the schema before traffic switches. Use separate databases for previews.
+
+- **Vercel** — Set `VITE_API_URL=https://kharcha-club-api.onrender.com` for production.
+- **Render** — Set `NODE_ENV=production`, `CLIENT_URL=https://kharcha-club.vercel.app` and `SERVER_URL=https://kharcha-club-api.onrender.com`. Configure the database, separate production secrets of at least 32 characters each and the Brevo sender credentials. Render supplies `PORT`.
+- **Monitoring** — Use `/api/live` for Render's process health check. Use `/api/health` to verify PostgreSQL connectivity. A sleeping free instance can miss scheduled reminder runs.
 
 ## Project structure
 
-```
-client/client/   React app (pages, components, api, styles)
-server/          Express API, Prisma schema and migrations, tests
+```text
+client/client/
+  public/        App icons, manifest and offline service worker
+  src/           Pages, components, authentication and API client
+server/
+  prisma/        Database schema and migrations
+  src/           Routes, controllers, services, validators and jobs
+  test/          Backend tests
+screenshots/     Desktop and mobile previews
 ```
 
 ## Author
 
-Hemant Bansal (GitHub: hb7002), enrollment 25116043.
+**Hemant Bansal** · Enrollment **25116043** · [GitHub @hb7002](https://github.com/hb7002)
+
+IIT Roorkee Tinkering Lab Winter Projects 2026 · [Original project repository](https://github.com/kavyachandak07/Expense-Splitter)
