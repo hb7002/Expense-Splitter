@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { api, refreshSession, setAccessToken, setSessionLostHandler } from "../api/http";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { api, checkHealth, refreshSession, setAccessToken, setSessionLostHandler } from "../api/http";
 import { FIELDS, PATHS } from "../api/contract";
 
 const AuthContext = createContext(null);
@@ -26,7 +26,8 @@ const hint = {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
-  const started = useRef(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const clear = useCallback(() => {
     setAccessToken(null);
@@ -39,23 +40,49 @@ export function AuthProvider({ children }) {
   }, [clear]);
 
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    (async () => {
-      const minDelay = new Promise((resolve) => setTimeout(resolve, 2000));
+    const controller = new AbortController();
+    const { signal } = controller;
+    let retryTimer;
+    const deadline = setTimeout(() => {
+      controller.abort();
+      clearTimeout(retryTimer);
+      setFailed(true);
+    }, 90000);
+
+    async function connect() {
+      const ready = await checkHealth(signal).catch(() => false);
+      if (signal.aborted) return;
+      if (!ready) {
+        retryTimer = setTimeout(connect, 5000);
+        return;
+      }
       if (hint.get()) {
         try {
           const data = await refreshSession();
           const me = data.user ? data : await api(PATHS.me);
+          if (signal.aborted) return;
           setUser(me.user);
-        } catch {
+        } catch (err) {
+          if (signal.aborted) return;
+          // Only poll health. Never automatically replay a rotating refresh token.
+          if (err.status !== 401) {
+            clearTimeout(deadline);
+            setFailed(true);
+            return;
+          }
           clear();
         }
       }
-      await minDelay;
+      clearTimeout(deadline);
       setBooting(false);
-    })();
-  }, [clear]);
+    }
+    connect();
+    return () => {
+      controller.abort();
+      clearTimeout(deadline);
+      clearTimeout(retryTimer);
+    };
+  }, [clear, attempt]);
 
   const startSession = useCallback((data) => {
     setAccessToken(data.accessToken);
@@ -119,5 +146,26 @@ export function AuthProvider({ children }) {
     [user, booting, renameUser, login, signup, verifyEmail, resendOtp, forgotPassword, resetPassword, logout]
   );
 
+  if (booting) {
+    return (
+      <main className="splash">
+        <div className="splash-card startup-card">
+          <div className="splash-logo-wrap">
+            {!failed && <span className="splash-ring" aria-hidden="true" />}
+            <img className="splash-logo" src="/main%20logo.png" alt="" />
+          </div>
+          <strong className="splash-title">Kharcha Club</strong>
+          <div role="status">
+            {failed ? "We couldn't connect. Check your internet connection and try again."
+              : "Connecting to Kharcha Club… The server may take a minute to wake up."}
+          </div>
+          {failed && <button className="btn primary" onClick={() => {
+            setFailed(false);
+            setAttempt(n => n + 1);
+          }}>Try again</button>}
+        </div>
+      </main>
+    );
+  }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

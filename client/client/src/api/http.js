@@ -2,6 +2,16 @@ import { PATHS } from "./contract";
 
 const BASE = `${import.meta.env.VITE_API_URL || ""}/api`;
 
+export async function checkHealth(signal) {
+  const res = await fetch(`${BASE}/health`, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+    cache: "no-store",
+  });
+  if (!res.ok) return false;
+  const data = await res.json();
+  return data.status === "ok" && data.database === "connected";
+}
+
 export class ApiError extends Error {
   constructor(status, message, data) {
     super(message);
@@ -25,10 +35,14 @@ export const setSessionLostHandler = (fn) => {
 let refreshing = null;
 export function refreshSession() {
   if (!refreshing) {
-    refreshing = fetch(`${BASE}${PATHS.refresh}`, { method: "POST", credentials: "include" })
+    refreshing = fetch(`${BASE}${PATHS.refresh}`, { method: "POST", credentials: "include", signal: AbortSignal.timeout(15000) })
       .then(async (res) => {
         const data = await res.json().catch(() => null);
-        if (!res.ok || !data?.accessToken) throw new ApiError(res.status, data?.error || "Session expired", data);
+        if (res.status === 401) {
+          onSessionLost();
+          throw new ApiError(401, "Your session expired. Please log in again.", data);
+        }
+        if (!res.ok || !data?.accessToken) throw new ApiError(res.status, "Could not refresh your session. Please retry.", data);
         accessToken = data.accessToken;
         return data;
       })
@@ -60,9 +74,9 @@ export async function api(path, { method = "GET", body, auth = true, retry = tru
   if (res.status === 401 && auth && retry && data?.code === "TOKEN_EXPIRED") {
     try {
       await refreshSession();
-    } catch {
-      onSessionLost();
-      throw new ApiError(401, "Your session expired. Please log in again.");
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      throw new ApiError(0, "Cannot reach the server. Please retry.");
     }
     return api(path, { method, body, auth, retry: false });
   }
