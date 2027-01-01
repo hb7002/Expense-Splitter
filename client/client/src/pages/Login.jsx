@@ -39,6 +39,7 @@ export default function Login() {
 
   return (
     <AuthLayout
+      cardLogo="/side%20logo.png"
       title="Welcome back"
       subtitle="Log in to see your groups and balances."
       footer={

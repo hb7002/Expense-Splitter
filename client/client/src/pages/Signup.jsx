@@ -38,6 +38,7 @@ export default function Signup() {
 
   return (
     <AuthLayout
+      cardLogo="/side%20logo.png"
       title="Create your account"
       subtitle="We'll email you a 6-digit code to confirm it's you."
       footer={

@@ -10,7 +10,7 @@ import useLive from "../hooks/useLive";
 import { LoadError } from "../components/Bits";
 import { Splash } from "../auth/RouteGuards";
 
-const IMG = { friends: "friends.webp", wallet: "/main%20logo.png" };
+const IMG = { friends: "friends.webp", wallet: "/side%20logo.png" };
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

@@ -98,7 +98,7 @@ export function AuthPasswordField({ id, label, hint, children, ...inputProps }) 
   );
 }
 
-export default function AuthLayout({ title, subtitle, children, footer }) {
+export default function AuthLayout({ title, subtitle, children, footer, cardLogo = IMG.logo }) {
   const uid = useId();
   const [cardLogoOk, setCardLogoOk] = useState(true);
   return (
@@ -131,7 +131,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         <header className="au-cardhead">
           {cardLogoOk ? (
             <img
-              src={IMG.logo}
+              src={cardLogo}
               alt=""
               width="38"
               height="38"
